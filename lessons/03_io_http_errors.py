@@ -1,5 +1,17 @@
 from __future__ import annotations
 
+"""
+03 IO / HTTP / 错误处理：
+
+- 练习“工程里常见的小而全的 IO + 网络函数”：
+  - 用 dataclass 表达“请求配置”（FetchSpec）
+  - 用 httpx.Client + MockTransport 模拟 HTTP 请求
+  - 用重试 + 递增退避（exponential backoff）提高健壮性
+  - 用 pathlib / json 做稳定的 JSON 文件读写
+
+所有 HTTP 调用都在本地 mock，不依赖外网和 API Key。
+"""
+
 import json
 import time
 from dataclasses import dataclass
@@ -11,11 +23,15 @@ import httpx
 
 @dataclass(slots=True)
 class FetchSpec:
+    """请求“规格书”：把一个抓取任务需要的信息绑定成一个对象。"""
+
     url: str
     out_path: Path
 
 
 class RetryableHTTPError(RuntimeError):
+    """用于标记“可以重试”的 HTTP 错误类型。"""
+
     pass
 
 
@@ -72,6 +88,18 @@ def build_mock_client() -> httpx.Client:
 
 
 def main() -> None:
+    """
+    把上面所有小拼块串起来：
+
+    1. 构造 FetchSpec：要请求哪个 url、结果存到哪里
+    2. 用 mock client 调用 fetch_json_with_retry
+    3. 把结果写到磁盘，再读回来，确认写入成功
+
+    建议练习：
+    - 把 attempts 改成 1，看重试失败时抛出的异常信息；
+    - 把 MockTransport 改成“永远 500”，体会重试逻辑；
+    - 新增一个字段，比如 `fetched_at` 时间戳，一起写入/读出。
+    """
     spec = FetchSpec(url="/data", out_path=Path("data") / "fetch_result.json")
     client = build_mock_client()
     with client:

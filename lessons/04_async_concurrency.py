@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+"""
+04 Async / 并发：
+
+- 通过一个可控的小例子感受“串行 vs 并发”的时间差异
+- 使用 `asyncio`、`Semaphore`、`TaskGroup` 以及 `httpx.AsyncClient` + `MockTransport`
+"""
+
 import asyncio
 import time
 from dataclasses import dataclass
@@ -10,11 +17,14 @@ import httpx
 
 @dataclass(slots=True)
 class Job:
+    """描述一个“要请求哪个路径、延迟多少毫秒”的小任务。"""
+
     path: str
     delay_ms: int
 
 
 def build_async_mock_transport() -> httpx.MockTransport:
+    """构造一个异步 MockTransport，用 query 参数里的 delay_ms 来控制延迟。"""
     async def handler(request: httpx.Request) -> httpx.Response:
         # Encode delay in query (?delay_ms=...)
         delay_ms = int(request.url.params.get("delay_ms", "0"))
@@ -28,6 +38,12 @@ def build_async_mock_transport() -> httpx.MockTransport:
 
 
 async def fetch_one(client: httpx.AsyncClient, job: Job, sem: asyncio.Semaphore) -> dict:
+    """
+    在受 Semaphore 控制的并发窗口内执行一个 HTTP 请求。
+
+    - `async with sem` 控制同一时刻最多有多少个并发任务进入
+    """
+
     async with sem:
         resp = await client.get(job.path, params={"delay_ms": job.delay_ms}, timeout=2.0)
         resp.raise_for_status()
@@ -47,6 +63,7 @@ async def run_all(jobs: list[Job], *, concurrency: int) -> list[dict]:
 
 
 def main() -> None:
+    """分别以 concurrency=1 和 4 跑一遍任务，对比耗时差异。"""
     jobs = [
         Job(path="/a", delay_ms=120),
         Job(path="/b", delay_ms=120),

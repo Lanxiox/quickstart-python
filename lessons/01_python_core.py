@@ -1,12 +1,34 @@
 from __future__ import annotations
 
+"""
+01 核心语法练习：
+
+- 面向“LLM / Agent 日常处理文本”的小任务，练习：
+  - 类型标注（函数签名里的 `text: str -> list[str]`）
+  - 字符串处理、列表推导式、字典计数
+  - 迭代器 / 生成器（`Iterable` / `Iterator` / `yield`）
+  - 上下文管理器（`@contextmanager` 装饰器）
+  - 基本异常处理（`try/except`）
+
+所有函数都**只做一件小事**，这样便于测试和复用。
+"""
+
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from typing import Callable
 
 
 def normalize_words(text: str) -> list[str]:
-    """Split text into lowercase words, stripping punctuation-ish characters."""
+    """
+    把一段原始文本拆成“规范化”的单词列表：
+
+    - 参数：text 是一个 `str`
+    - 返回：一个只包含小写字母/数字的单词列表 `list[str]`
+    - 步骤：
+      1. 把所有非字母数字字符当作“空格”处理
+      2. 全部转成小写
+      3. 按空白分词，并过滤掉空字符串
+    """
     cleaned = "".join(ch.lower() if ch.isalnum() else " " for ch in text)
     return [w for w in cleaned.split() if w]
 
@@ -19,12 +41,32 @@ def word_counts(words: Iterable[str]) -> dict[str, int]:
 
 
 def top_k(counts: dict[str, int], k: int = 3) -> list[tuple[str, int]]:
-    # sort by (-count, word) for stable, testable output
+    """
+    从“词频字典”里取出前 k 个词及其频率。
+
+    - 这里的排序 key 是一个 **lambda 表达式**：
+      `key=lambda kv: (-kv[1], kv[0])`
+      - `kv[1]` 是频次，前面加负号表示“降序”
+      - `kv[0]` 是单词本身，用来在频次相同时按字母表排序
+    - Python 的 `sorted` 函数是稳定排序，配合 key 可以得到**可预测的结果**，
+      这对**写测试**非常重要。
+    """
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
 
 
 def chunked(it: Iterable[int], *, size: int) -> Iterator[list[int]]:
-    """A small generator that yields fixed-size chunks."""
+    """
+    把一个可迭代对象“按块切分”，每块最多 size 个元素。
+
+    - 参数：
+      - it：任意可迭代对象（这里只在类型上约束为 `Iterable[int]`）
+      - size：只能通过**关键字参数**传入（因为前面有 `*`）
+    - 返回：一个 **迭代器**（真正返回值在 `yield` 处产生）
+
+    这是一个典型的“生成器函数”：
+    - 只要函数体里出现了 `yield`，这个函数就不会一次性返回全部结果；
+    - 每次迭代到 `yield` 时返回一块数据，下一次迭代会从上次的位置继续执行。
+    """
     if size <= 0:
         raise ValueError("size must be > 0")
     buf: list[int] = []
@@ -39,7 +81,17 @@ def chunked(it: Iterable[int], *, size: int) -> Iterator[list[int]]:
 
 @contextmanager
 def capture_prints() -> Iterator[tuple[list[str], Callable[..., None]]]:
-    """Collect printed lines without touching global sys.stdout."""
+    """
+    一个简单的“假 print”上下文管理器，用来收集打印内容：
+
+    - `@contextmanager` 把一个生成器函数包装成上下文管理器；
+    - `yield` 之前的代码在 `with ... as ...` 进入时执行；
+    - `yield` 之后（如果有）的代码在 `with` 块退出时执行。
+
+    这里我们约定返回值类型为：
+    - 一个列表 `lines`：用来累积所有“打印”的字符串
+    - 一个函数 `_fake_print`：签名类似内置 `print`
+    """
     lines: list[str] = []
 
     def _fake_print(*args: object, sep: str = " ", end: str = "\n") -> None:
@@ -56,6 +108,17 @@ def safe_div(a: float, b: float) -> float | None:
 
 
 def main() -> None:
+    """
+    极简“自测入口”：
+
+    - 通过一系列 `assert` 来验证每个函数的行为是否符合预期；
+    - 如果某个断言失败，会抛出 `AssertionError`，方便你定位是哪一步出错；
+    - 如果全部通过，则打印一行 PASS 提示。
+
+    建议：
+    1. 修改输入文本、参数等，观察断言失败的情况；
+    2. 给每个函数再写一两组“极端情况”（空字符串、size 为 1 等）测试。
+    """
     text = "Hello, hello! Agent tools: Tools, tools; and Python."
     words = normalize_words(text)
     counts = word_counts(words)
