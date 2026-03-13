@@ -1,0 +1,38 @@
+[project]
+name = "learn-python"
+version = "0.1.0"
+description = "uv 单项目 Python 学习工程（含 5 个可运行练习）"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "pydantic>=2.12.5",
+    "rich>=14.3.3",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.1",
+    "pytest>=9.0.2",
+    "ruff>=0.15.6",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["archive"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+pretty = true
+exclude = ["^archive/", "^script\\.py$"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
