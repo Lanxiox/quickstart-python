@@ -20,14 +20,13 @@ from typing import Callable
 
 def normalize_words(text: str) -> list[str]:
     """
-    把一段原始文本拆成“规范化”的单词列表：
+    将文本拆分为规范化的单词列表。
 
-    - 参数：text 是一个 `str`
-    - 返回：一个只包含小写字母/数字的单词列表 `list[str]`
-    - 步骤：
-      1. 把所有非字母数字字符当作“空格”处理
-      2. 全部转成小写
-      3. 按空白分词，并过滤掉空字符串
+    Args:
+        text: 原始文本字符串
+
+    Returns:
+        规范化后的单词列表，仅包含小写字母和数字
     """
     cleaned = "".join(ch.lower() if ch.isalnum() else " " for ch in text)
     return [w for w in cleaned.split() if w]

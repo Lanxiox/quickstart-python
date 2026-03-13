@@ -11,7 +11,7 @@
 ## 关键点
 
 - **数据清洗**：把“脏输入”变成结构化的 list/dict
-- **可预测输出**：排序规则固定（例如按 \(-count, word\)）
+- **可预测输出**：排序规则固定（例如按 -count, word）
 - **生成器**：用 `yield` 实现流式处理（`chunked`）
 - **异常边界**：用 `try/except` 把失败变成 `None` 或明确的错误
 - **上下文管理器**：`contextlib.contextmanager` 用于资源/作用域管理
@@ -39,6 +39,66 @@ def normalize_words(text: str) -> list[str]:
 
 **小练习：** 自己写一个 `only_digits(text: str) -> str`，只保留数字字符。
 
+```
+# 1、args:arguments 函数参数 function arguments
+# 2、先for ch in text 遍历text字符串,然后判断每个字符是否为字母或数字,如果是，则转换为小写字母，否则替换为空格，然后join成一个字符串
+# 2、ch.lower() if ch.isalnum() else " "：条件表达式，格式为：条件成立时候的表达式 if 条件 else 条件不成立时的表达式
+# ch.isalnum()：判断字符是否为字母或数字
+# 3、生成器表达式:(ch.lower() if ch.isalnum() else " " for ch in text)
+# 是一种惰性求值的表达式，不会立即计算，而是等到需要时才计算
+# 列表推导式和生成器表达式的区别：列表推导式 - 立即计算，占用更多内存
+list_comp = [x * 2 for x in range(3)]  
+# → [0, 2, 4]
+# 内存中存储：[0, 2, 4]
+# 生成器表达式 - 惰性计算，节省内存
+gen_exp = (x * 2 for x in range(3))    
+# → <generator object ...>
+# 内存中只存储计算规则，不存储结果
+# 格式为：条件成立时候的表达式 if 条件 else 条件不成立时的表达式 for 元素 in 可迭代对象
+# 原写法（一行）
+cleaned = "".join(ch.lower() if ch.isalnum() else " " for ch in text)
+
+# 等价写法（循环展开）
+cleaned = ""
+for ch in text:
+    if ch.isalnum():      # 是字母或数字
+        cleaned += ch.lower()  # 转小写，追加
+    else:
+        cleaned += " "         # 追加空格
+```
+
+```
+return [w for w in cleaned.split() if w]
+[表达式 for 变量 in 数据源 if 条件]
+cleaned = "hello  world  test  "
+
+# 第1步：split()
+words = cleaned.split()
+# → ["hello", "world", "test"]
+# 注意：已经没有空字符串了，split() 自动处理了
+
+# 第2步：列表推导式遍历
+[w for w in words if w]
+# w="hello" → if "hello"(True) → 保留 "hello"
+# w="world" → if "world"(True) → 保留 "world"
+# w="test"  → if "test"(True)  → 保留 "test"
+
+# 最终结果
+# → ["hello", "world", "test"]
+if ws是防御性编程
+# 列表推导式（简洁）
+[w for w in cleaned.split() if w]
+
+# 等价的循环写法
+result = []
+for w in cleaned.split():
+    if w:              # 非空
+        result.append(w)
+return result
+```
+
+
+
 ### 2. 字典计数与 `dict.get`
 
 ```python
@@ -49,6 +109,16 @@ counts[w] = counts.get(w, 0) + 1
 - 比 `if w in counts: ... else: ...` 更简洁，也更常见。
 
 **小练习：** 修改逻辑，让它忽略长度为 1 的单字符单词。
+
+Python 标准库提供了更简洁的实现
+
+from collections import Counter
+
+def word_counts(words: Iterable[str]) -> dict[str, int]:
+
+    return dict(Counter(words))
+
+
 
 ### 3. `sorted` 的 `key` 函数
 
@@ -93,4 +163,3 @@ uv run python lessons/01_python_core.py
 ```
 
 直到你可以不用看文档，也能写出类似风格的函数和测试断言为止。
-
