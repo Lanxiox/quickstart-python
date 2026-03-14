@@ -116,7 +116,9 @@ from collections import Counter
 
 def word_counts(words: Iterable[str]) -> dict[str, int]:
 
-    return dict(Counter(words))
+```
+return dict(Counter(words))
+```
 
 
 
@@ -131,6 +133,8 @@ sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
 稳定、可预测的输出是**写测试**的基础。
 
+
+
 ### 4. 生成器与 `yield`
 
 `chunked` 是一个典型的生成器函数：
@@ -139,6 +143,8 @@ sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 - 每次迭代到 `yield` 时“产出”一块数据。
 
 在处理长对话、日志流、数据流时，这种模式非常常见。
+
+
 
 ### 5. `try/except` 异常边界
 

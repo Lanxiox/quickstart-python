@@ -4,11 +4,11 @@ from __future__ import annotations
 01 核心语法练习：
 
 - 面向“LLM / Agent 日常处理文本”的小任务，练习：
-  - 类型标注（函数签名里的 `text: str -> list[str]`）
+  - 类型标注（函数签名里的 `text: str -> list[str]`)
   - 字符串处理、列表推导式、字典计数
-  - 迭代器 / 生成器（`Iterable` / `Iterator` / `yield`）
+  - 迭代器 / 生成器（`Iterable` / `Iterator` / `yield`)
   - 上下文管理器（`@contextmanager` 装饰器）
-  - 基本异常处理（`try/except`）
+  - 基本异常处理（`try/except`)
 
 所有函数都**只做一件小事**，这样便于测试和复用。
 """
@@ -28,11 +28,20 @@ def normalize_words(text: str) -> list[str]:
     Returns:
         规范化后的单词列表，仅包含小写字母和数字
     """
-    cleaned = "".join(ch.lower() if ch.isalnum() else " " for ch in text)
+    cleaned = "".join(ch.lower() if ch.isalnum() else " " for ch in text) 
     return [w for w in cleaned.split() if w]
 
 
 def word_counts(words: Iterable[str]) -> dict[str, int]:
+    """
+    统计单词出现的次数。
+
+    Args:
+        words: 单词列表 Iterable[str] 接受任何可迭代对象，可以是列表、元组、字典、生成器等
+
+    Returns:
+         dict[str, int]:返回一个字典，键是单词，值是出现的次数，默认值为0
+    """
     counts: dict[str, int] = {}
     for w in words:
         counts[w] = counts.get(w, 0) + 1
@@ -51,7 +60,7 @@ def top_k(counts: dict[str, int], k: int = 3) -> list[tuple[str, int]]:
       这对**写测试**非常重要。
     """
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
-
+    
 
 def chunked(it: Iterable[int], *, size: int) -> Iterator[list[int]]:
     """
